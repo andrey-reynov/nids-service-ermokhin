@@ -20,3 +20,7 @@ data/*.csv
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+
+# Учебные файлы ЛР1
+/model.pkl
+/tracking-demo.txt
