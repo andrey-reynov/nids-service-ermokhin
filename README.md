@@ -23,19 +23,25 @@
 
 Отсутствие этих файлов — не недоработка шаблона, а ваша программа на семестр.
 
-## Быстрый старт
+## Как запустить
+
+Из папки проекта в Ubuntu/WSL:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
-
-python data/make_dataset.py      # сгенерировать данные
-python -m nids.train             # обучить модель
+python data/make_dataset.py
+python -m nids.train
 uvicorn nids.api:app --app-dir src --reload
 ```
 
-Документация API откроется на http://localhost:8000/docs
+После запуска откроем `http://localhost:8000/docs`. Там можно посмотреть
+доступные запросы и попробовать отправить данные.
+
+В Windows PowerShell окружение создаём командой `python -m venv .venv`,
+а активируем через `.\.venv\Scripts\Activate.ps1`. Остальные команды
+после активации остаются такими же.
 
 Проверка:
 
