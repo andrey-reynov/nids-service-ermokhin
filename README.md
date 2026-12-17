@@ -23,6 +23,40 @@
 
 Отсутствие этих файлов — не недоработка шаблона, а ваша программа на семестр.
 
+## Как запустить
+
+Из папки проекта в Ubuntu/WSL:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+python data/make_dataset.py
+python -m nids.train
+uvicorn nids.api:app --app-dir src --reload
+```
+
+После запуска откроем `http://localhost:8000/docs`. Там можно посмотреть
+доступные запросы и попробовать отправить данные.
+
+В Windows PowerShell окружение создаём командой `python -m venv .venv`,
+а активируем через `.\.venv\Scripts\Activate.ps1`. Остальные команды
+после активации остаются такими же.
+
+## Как проверить, что сервис отвечает
+
+После запуска сервера откроем второй терминал:
+
+```bash
+curl http://localhost:8000/health
+```
+
+В Windows PowerShell используем `curl.exe http://localhost:8000/health`.
+В ответе смотрим поля `status` и `model_loaded`. После обучения и загрузки
+модели ожидаем `status: "ok"` и `model_loaded: true`. Если получили
+`status: "degraded"`, сервер работает, но модель ещё не загружена.
+В таком состоянии `/predict` вернёт 503: нужно обучить модель и перезапустить сервер.
+
 ## Структура
 
 ```
