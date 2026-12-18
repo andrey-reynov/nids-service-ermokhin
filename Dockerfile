@@ -21,6 +21,7 @@ WORKDIR /app
 RUN groupadd --system nids && useradd --system --gid nids --home-dir /app nids
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build --chown=nids:nids /app/artifacts /app/artifacts
+COPY --chown=nids:nids migrations /app/migrations
 USER nids
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
