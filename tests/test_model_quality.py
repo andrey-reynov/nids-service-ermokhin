@@ -7,6 +7,8 @@ from make_dataset import generate
 
 from nids.train import train
 
+MIN_F1 = 0.85
+
 
 @pytest.fixture(scope="session")
 def full_model_metadata(tmp_path_factory):
@@ -20,4 +22,4 @@ def full_model_metadata(tmp_path_factory):
 
 def test_f1_at_least_085(full_model_metadata):
     value = full_model_metadata["metrics"]["f1"]
-    assert value >= 0.85, f"Model quality regression: F1={value:.4f}, required >= 0.85"
+    assert value >= MIN_F1, f"Model quality regression: F1={value:.4f}, required >= {MIN_F1}"
