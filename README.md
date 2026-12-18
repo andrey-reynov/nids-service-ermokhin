@@ -104,3 +104,7 @@ Recall заметно ниже precision, и это не дефект. В наб
 | `MODEL_DIR` | `artifacts` | где искать `model.joblib` |
 
 Понадобится в цикле 4, когда артефакты переедут в том контейнера.
+
+## Статистика CSV
+
+После генерации данных выполните `scripts/stats.sh data/connections.csv`. Скрипт находит колонку label и выводит число строк и распределение классов. Для повторения окружения используйте `python -m pip install -c requirements.lock -e ".[dev]"`.
