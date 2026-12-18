@@ -1,5 +1,7 @@
 # nids-service-ermokhin
 
+[![CI](https://github.com/andrey-reynov/nids-service-ermokhin/actions/workflows/ci.yml/badge.svg)](https://github.com/andrey-reynov/nids-service-ermokhin/actions/workflows/ci.yml)
+
 Сервис оценивает вероятность атаки по параметрам соединения. Модель и генератор взяты из шаблона курса. API доступен через FastAPI, предсказания сохраняются в PostgreSQL.
 
 ## Старт в три команды
@@ -127,3 +129,13 @@ uvicorn nids.api:app --app-dir src
 ```
 
 В другом терминале после генерации CSV выполните `python scripts/load.py --count 500`, затем `docker exec -i nids-pg psql -U nids -d nids < scripts/analytics.sql`. При недоступной базе API возвращает результат и пишет предупреждение без строки подключения.
+
+## Проверка и выпуск
+
+В каждом PR выполняются Ruff и pytest, включая порог F1 ≥ 0,85. После слияния в main Docker-образ проходит проверку API, сканирование Trivy и интеграционный тест с PostgreSQL. При HIGH или CRITICAL публикация прерывается. Тег образа совпадает с полным SHA коммита в main.
+
+```bash
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/andrey-reynov/nids-service-ermokhin:$(git rev-parse HEAD)
+```
+
+Команда рассчитана на успешно опубликованную версию. В другом терминале выполните `python scripts/smoke_api.py`.
