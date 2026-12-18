@@ -20,4 +20,4 @@ def full_model_metadata(tmp_path_factory):
 
 def test_f1_at_least_085(full_model_metadata):
     value = full_model_metadata["metrics"]["f1"]
-    assert value > 1.0, f"Model quality regression: F1={value:.4f}, lab exercise: unreachable threshold"
+    assert value > 1.0, f"Model quality regression: F1={value:.4f}, expected > 1.0"
