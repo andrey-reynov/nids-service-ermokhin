@@ -9,8 +9,8 @@
 
 ## Ход работы
 
-Docker 29.1.3, Ubuntu Server 24.04, VM2 ГБ/2CPU. Dockerfile.v1 и Dockerfile.cached
-сохранены в labs/lab03; финальная версия — корневой Dockerfile.
+Docker 29.1.3, Ubuntu Server 24.04, VM 2 ГБ/2 CPU. Dockerfile.v1 и Dockerfile.cached
+сохранены в labs/lab03; для замеров slim использован Dockerfile из PR №4. В ЛР6 базовый образ заменён на Alpine.
 
 ```bash
 /usr/bin/time -p docker build --progress=plain -t nids-service:v1 -f labs/lab03/Dockerfile.v1 .
@@ -21,10 +21,10 @@ curl -fsS localhost:8000/openapi.json
 ```
 
 В OpenAPI /health и /predict объявлены.
-Нагрузочный опыт ЛР 4 на финальном v2 подтвердил 500 ответов HTTP200 /predict.
-Дополнительно реально выполнен пример через Swagger UI в поддерживаемом Edge:
+Нагрузочный опыт ЛР 4 на финальном v2 подтвердил 500 ответов HTTP 200 /predict.
+Проверил пример через Swagger UI в Edge:
 http://127.0.0.1:8005/docs -> POST/predict -> Try it out -> Execute.
-Server response200, normal, probability0,0827, model_version0.1.0.
+Server response 200, normal, probability 0,0827, model_version 0.1.0.
 
 ### Количественные результаты
 
@@ -46,8 +46,8 @@ BuildKit байты; при повторном обращении он може�
 строгим статистическим сравнением. Повторный cached подтверждает эффект
 строками CACHED у установки зависимостей.
 
-inspect Size: v1 первый 174550319 байт; v1 послеповтора 171936745;
-cached171938472; v2-root170954276; v2 финальный 170954414.
+inspect Size: v1 первый 174550319 байт; v1 после повтора 171936745;
+cached 171938472; v2-root 170954276; v2 финальный 170954414.
 Сопоставление повторного v1 и финального v2: уменьшение 982331 байт, около 0,57%.
 Это небольшой выигрыш: исходный single-stage уже использовал slim и no-cache-dir.
 
@@ -94,9 +94,10 @@ touch /models/write-test завершился ошибкой Read-only file syst
 8. latest меняется без изменения Dockerfile. Версия/digest позволяют понимать,
    какую базу проверяли; фиксированную базу тоже нужно регулярно обновлять.
 
+
 ## Затруднения
 
-На VM2 ГБ установка научных зависимостей и их скачивание занимали несколько минут.
+На VM 2 ГБ установка научных зависимостей и их скачивание занимали несколько минут.
 Установлен docker-buildx для нормального BuildKit. Времена не заменены ожидаемыми.
 Первоначально предполагался заметный выигрыш multi-stage, но замер показал 0,57%:
 тяжёлые научные библиотеки требуются и в рабочем образе.
