@@ -1,4 +1,8 @@
-FROM python:3.12-slim AS build
+FROM python:3.12-alpine3.24 AS base
+RUN apk upgrade --no-cache && apk add --no-cache libstdc++ libgcc libgomp
+
+FROM base AS build
+RUN apk add --no-cache --virtual .build-deps build-base
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 RUN python -m venv /opt/venv
@@ -12,13 +16,13 @@ RUN pip install --no-cache-dir --no-deps . \
     && python data/make_dataset.py \
     && python -m nids.train
 
-FROM python:3.12-slim AS runtime
+FROM base AS runtime
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     MODEL_DIR=/app/artifacts
 WORKDIR /app
-RUN groupadd --system nids && useradd --system --gid nids --home-dir /app nids
+RUN addgroup -S nids && adduser -S -G nids -h /app nids
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build --chown=nids:nids /app/artifacts /app/artifacts
 COPY --chown=nids:nids migrations /app/migrations
