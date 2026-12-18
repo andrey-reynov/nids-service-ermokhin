@@ -117,3 +117,18 @@ docker run --rm -p 127.0.0.1:8000:8000 nids-service:v2
 ```
 
 В другом терминале выполните `curl -fsS http://localhost:8000/health`. Модель обучается при сборке. Для замены модели можно подключить каталог с model.joblib и metadata.json через `-v "$PWD/models:/models:ro" -e MODEL_DIR=/models` перед именем образа.
+
+## Журнал PostgreSQL
+
+Создайте локальную базу и задайте DATABASE_URL в окружении API. Без этой переменной журнал отключён. Для примера в Bash с PostgreSQL 16 и активным окружением Python:
+
+```bash
+export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+docker run -d --name nids-pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD -e POSTGRES_USER=nids -e POSTGRES_DB=nids postgres:16-alpine
+export DATABASE_URL="postgresql://nids:$POSTGRES_PASSWORD@127.0.0.1:5432/nids"
+until docker exec nids-pg pg_isready -U nids; do sleep 1; done
+python -m nids.migrate
+uvicorn nids.api:app --app-dir src
+```
+
+В другом терминале после генерации CSV выполните `python scripts/load.py --count 500`, затем `docker exec -i nids-pg psql -U nids -d nids < scripts/analytics.sql`. При недоступной базе API возвращает результат и пишет предупреждение без строки подключения.

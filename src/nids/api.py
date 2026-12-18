@@ -16,11 +16,13 @@ import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import joblib
 from fastapi import FastAPI, HTTPException
 
+from nids.db import log_prediction
 from nids.features import to_frame
 from nids.schemas import Connection, Health, Prediction
 
@@ -93,6 +95,7 @@ def health() -> Health:
 @app.post("/predict", response_model=Prediction, tags=["предсказание"])
 def predict(connection: Connection) -> Prediction:
     """Классифицировать соединение: нормальное или атака."""
+    started = perf_counter()
     model = state.get("model")
     if model is None:
         raise HTTPException(
@@ -104,8 +107,12 @@ def predict(connection: Connection) -> Prediction:
     probability = float(model.predict_proba(frame)[0][1])
     label = "attack" if probability >= 0.5 else "normal"
 
-    return Prediction(
+    result = Prediction(
         prediction=label,
         probability=round(probability, 4),
         model_version=_model_version(),
     )
+    log_prediction(
+        connection.model_dump(), result.model_dump(), (perf_counter() - started) * 1000
+    )
+    return result
