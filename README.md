@@ -108,3 +108,12 @@ Recall заметно ниже precision, и это не дефект. В наб
 ## Статистика CSV
 
 После генерации данных выполните `scripts/stats.sh data/connections.csv`. Скрипт находит колонку label и выводит число строк и распределение классов. Для повторения окружения используйте `python -m pip install -c requirements.lock -e ".[dev]"`.
+
+## Запуск в контейнере
+
+```bash
+docker build -t nids-service:v2 .
+docker run --rm -p 127.0.0.1:8000:8000 nids-service:v2
+```
+
+В другом терминале выполните `curl -fsS http://localhost:8000/health`. Модель обучается при сборке. Для замены модели можно подключить каталог с model.joblib и metadata.json через `-v "$PWD/models:/models:ro" -e MODEL_DIR=/models` перед именем образа.
