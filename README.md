@@ -135,7 +135,7 @@ uvicorn nids.api:app --app-dir src
 В каждом PR выполняются Ruff и pytest, включая порог F1 ≥ 0,85. После слияния в main Docker-образ проходит проверку API, сканирование Trivy и интеграционный тест с PostgreSQL. При HIGH или CRITICAL публикация прерывается. Тег образа совпадает с полным SHA коммита в main.
 
 ```bash
-docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/andrey-reynov/nids-service-ermokhin:$(git rev-parse HEAD)
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/andrey-reynov/nids-service-ermokhin-api:$(git rev-parse HEAD)
 ```
 
 Команда рассчитана на успешно опубликованную версию. В другом терминале выполните `python scripts/smoke_api.py`.

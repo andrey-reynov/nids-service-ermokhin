@@ -68,13 +68,13 @@ jobs:
         with:
           context: .
           load: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          tags: ghcr.io/${{ github.repository }}-api:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Verify container model and HTTP startup
         env:
-          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          IMAGE: ghcr.io/${{ github.repository }}-api:${{ github.sha }}
         run: |
           test "$(docker run --rm "$IMAGE" whoami)" = nids
           docker run --rm "$IMAGE" python -c 'import json; d=json.load(open("/app/artifacts/metadata.json")); assert d["metrics"]["f1"] >= 0.85, d'
@@ -86,7 +86,7 @@ jobs:
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          image-ref: ghcr.io/${{ github.repository }}-api:${{ github.sha }}
           format: json
           output: trivy-results.json
           scanners: vuln
@@ -96,7 +96,7 @@ jobs:
         run: python scripts/check_vulnerabilities.py trivy-results.json
       - name: Verify packaged database migrations and prediction logging
         env:
-          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          IMAGE: ghcr.io/${{ github.repository }}-api:${{ github.sha }}
           COMPOSE_PROJECT_NAME: nids-ci-integration
         run: |
           umask 077
@@ -109,11 +109,11 @@ jobs:
           docker compose exec -T db psql -U nids -d nids -c 'TABLE schema_migrations;'
       - name: Publish scanned image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: docker push ghcr.io/${{ github.repository }}:${{ github.sha }}
+        run: docker push ghcr.io/${{ github.repository }}-api:${{ github.sha }}
       - name: Pull published image and verify registry delivery
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          IMAGE: ghcr.io/${{ github.repository }}-api:${{ github.sha }}
         run: |
           docker image rm "$IMAGE"
           docker pull "$IMAGE"
